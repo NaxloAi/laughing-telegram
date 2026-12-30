@@ -16,7 +16,7 @@ permissions:
 jobs:
   build:
     name: Build ImNotHumanKit.dll
-    runs-on: ubuntu-22.04
+    runs-on: windows-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -27,6 +27,7 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Build reference stubs
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p refs/dlls
@@ -44,9 +45,11 @@ jobs:
           cp refs/MelonLoader/bin/Release/net6.0/MelonLoader.dll refs/dlls/
 
       - name: Build mod
+        shell: bash
         run: dotnet build src/ImNotHumanKit/ImNotHumanKit.csproj -c Release
 
       - name: Prepare release files
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist
