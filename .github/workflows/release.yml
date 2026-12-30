@@ -1,0 +1,74 @@
+name: Build and release
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/**"
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ImNotHumanKit.dll
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build reference stubs
+        run: |
+          set -euo pipefail
+          mkdir -p refs/dlls
+          for proj in \
+            refs/UnityEngine.CoreModule/UnityEngine.CoreModule.csproj \
+            refs/UnityEngine.IMGUIModule/UnityEngine.IMGUIModule.csproj \
+            refs/UnityEngine.InputLegacyModule/UnityEngine.InputLegacyModule.csproj \
+            refs/MelonLoader/MelonLoader.csproj
+          do
+            dotnet build "$proj" -c Release
+          done
+          cp refs/UnityEngine.CoreModule/bin/Release/net6.0/UnityEngine.CoreModule.dll refs/dlls/
+          cp refs/UnityEngine.IMGUIModule/bin/Release/net6.0/UnityEngine.IMGUIModule.dll refs/dlls/
+          cp refs/UnityEngine.InputLegacyModule/bin/Release/net6.0/UnityEngine.InputLegacyModule.dll refs/dlls/
+          cp refs/MelonLoader/bin/Release/net6.0/MelonLoader.dll refs/dlls/
+
+      - name: Build mod
+        run: dotnet build src/ImNotHumanKit/ImNotHumanKit.csproj -c Release
+
+      - name: Prepare release files
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp src/ImNotHumanKit/bin/Release/net6.0/ImNotHumanKit.dll dist/
+          cp Install-ImNotHumanKit.cmd dist/
+          cd dist
+          sha256sum ImNotHumanKit.dll > SHA256SUMS.txt
+          ls -la
+          cat SHA256SUMS.txt
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImNotHumanKit
+          path: dist/
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ImNotHumanKit.dll
+            dist/Install-ImNotHumanKit.cmd
+            dist/SHA256SUMS.txt
+          generate_release_notes: true
