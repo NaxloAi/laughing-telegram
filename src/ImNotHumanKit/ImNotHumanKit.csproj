@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <AssemblyName>ImNotHumanKit</AssemblyName>
+    <RootNamespace>ImNotHumanKit</RootNamespace>
+    <!--
+      Two build modes:
+      * GameDir empty (default, used by CI): reference the stub assemblies
+        built from ../../refs into ../../refs/dlls. The stubs only exist so
+        the mod compiles without a local game copy; they are never shipped
+        (Private=false) and MelonLoader supplies the real assemblies at
+        runtime.
+      * GameDir set to a game folder that has booted with MelonLoader once:
+        reference the real MelonLoader and generated Il2Cpp assemblies,
+        exactly like a normal MelonLoader mod project.
+    -->
+    <RefsDir Condition="'$(GameDir)'==''">$(MSBuildThisFileDirectory)../../refs/dlls/</RefsDir>
+    <RefsDir Condition="'$(GameDir)'!=''">$(GameDir)/MelonLoader/Il2CppAssemblies/</RefsDir>
+    <LoaderPath Condition="'$(GameDir)'==''">$(MSBuildThisFileDirectory)../../refs/dlls/MelonLoader.dll</LoaderPath>
+    <LoaderPath Condition="'$(GameDir)'!=''">$(GameDir)/MelonLoader/net6/MelonLoader.dll</LoaderPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MelonLoader">
+      <HintPath>$(LoaderPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(RefsDir)UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(RefsDir)UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(RefsDir)UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CheckReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(GameDir)'=='' and !Exists('$(LoaderPath)')" Text="Stub references are missing. Build the projects under refs/ first (see README), or pass -p:GameDir=&quot;...&quot; pointing to a game folder that has booted with MelonLoader." />
+    <Error Condition="'$(GameDir)'!='' and !Exists('$(LoaderPath)')" Text="Pass -p:GameDir=&quot;...&quot; pointing to a &quot;No, I'm not a Human&quot; installation that has booted with MelonLoader (MelonLoader/net6/MelonLoader.dll was not found)." />
+  </Target>
+</Project>
