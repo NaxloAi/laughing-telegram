@@ -4,7 +4,7 @@ using System.Diagnostics;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(ImNotHumanKit.AchievementKit), "Im Not Human Achievement Kit", "0.1.0", "NaxloAi", "https://github.com/NaxloAi/laughing-telegram")]
+[assembly: MelonInfo(typeof(ImNotHumanKit.AchievementKit), "Im Not Human Achievement Kit", "0.1.1", "NaxloAi", "https://github.com/NaxloAi/laughing-telegram")]
 
 namespace ImNotHumanKit
 {
@@ -97,7 +97,7 @@ namespace ImNotHumanKit
         {
             try
             {
-                LoggerInstance.Msg("[ImNotHumanKit] v0.1.0 loaded. Press F5 to open the achievement menu.");
+                LoggerInstance.Msg("[ImNotHumanKit] v0.1.1 loaded. Press F5 to open the achievement menu.");
                 LoggerInstance.Msg("[ImNotHumanKit] Tip: launch the game from Steam so achievements can be read and unlocked.");
             }
             catch (Exception)

@@ -3,7 +3,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <AssemblyName>ImNotHumanKit</AssemblyName>
     <RootNamespace>ImNotHumanKit</RootNamespace>
     <!--
