@@ -68,8 +68,9 @@ function Resolve-GameFolder([string]$folder) {
     if (!$gameExe) {
         throw 'Game executable was not found in this folder. Expected NoImNotAHuman.exe next to GameAssembly.dll.'
     }
-    if (!(Test-Path -LiteralPath (Join-Path $folder 'GameAssembly.dll') -PathType Leaf) -or
-        !(Test-Path -LiteralPath (Join-Path $folder '*_Data\il2cpp_data\Metadata\global-metadata.dat'))) {
+    $metadataFile = Get-ChildItem -Path (Join-Path $folder '*_Data\il2cpp_data\Metadata\global-metadata.dat') -File -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if (!(Test-Path -LiteralPath (Join-Path $folder 'GameAssembly.dll') -PathType Leaf) -or !$metadataFile) {
         throw 'This mod requires an installed Windows IL2CPP copy of the game. In Steam > Properties > Betas, select None.'
     }
     return $folder
@@ -78,7 +79,17 @@ function Resolve-GameFolder([string]$folder) {
 function Install-ImNotHumanKit([string]$folder, [scriptblock]$status) {
     & $status 8 'Checking the game and prerequisites...'
     $game = Resolve-GameFolder $folder
-    if (Get-Process -Name 'NoImNotAHuman' -ErrorAction SilentlyContinue) {
+    $gameExeName = 'NoImNotAHuman'
+    $detectedExe = Get-ChildItem -LiteralPath $game -Filter '*.exe' -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -eq 'NoImNotAHuman.exe' } |
+        Select-Object -First 1
+    if (!$detectedExe) {
+        $detectedExe = Get-ChildItem -LiteralPath $game -Filter '*.exe' -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -notmatch 'CrashHandler|UnityCrash' } |
+            Select-Object -First 1
+    }
+    if ($detectedExe) { $gameExeName = $detectedExe.BaseName }
+    if (Get-Process -Name $gameExeName, 'NoImNotAHuman' -ErrorAction SilentlyContinue) {
         throw 'Close the game completely, then try again.'
     }
     $runtimeRoot = Join-Path $env:ProgramW6432 'dotnet\shared\Microsoft.WindowsDesktop.App'
@@ -100,11 +111,11 @@ function Install-ImNotHumanKit([string]$folder, [scriptblock]$status) {
         $plugin = Join-Path $temp.FullName 'ImNotHumanKit.dll'
         & $status 23 'Downloading and verifying Im Not Human Kit...'
         $sums = Join-Path $temp.FullName 'SHA256SUMS.txt'
-        Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/NaxloAi/laughing-telegram/releases/download/v0.1.0/SHA256SUMS.txt' -OutFile $sums -TimeoutSec 60
+        Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/NaxloAi/laughing-telegram/releases/download/v0.1.1/SHA256SUMS.txt' -OutFile $sums -TimeoutSec 60
         $expectedHashLine = Get-Content -LiteralPath $sums | Where-Object { $_ -match 'ImNotHumanKit\.dll\s*$' } | Select-Object -First 1
         if (!$expectedHashLine) { throw 'SHA256SUMS.txt in the release does not list ImNotHumanKit.dll.' }
         $expectedHash = ($expectedHashLine.Trim() -split '\s+')[0]
-        Download-Verified 'https://github.com/NaxloAi/laughing-telegram/releases/download/v0.1.0/ImNotHumanKit.dll' $plugin $expectedHash
+        Download-Verified 'https://github.com/NaxloAi/laughing-telegram/releases/download/v0.1.1/ImNotHumanKit.dll' $plugin $expectedHash
 
         if (!$hasMelonLoader) {
             & $status 48 'Downloading and verifying MelonLoader...'
@@ -118,7 +129,7 @@ function Install-ImNotHumanKit([string]$folder, [scriptblock]$status) {
             & $status 58 'Using the existing MelonLoader installation.'
         }
 
-        if (Get-Process -Name 'NoImNotAHuman' -ErrorAction SilentlyContinue) {
+        if (Get-Process -Name $gameExeName, 'NoImNotAHuman' -ErrorAction SilentlyContinue) {
             throw 'The game started while setup was downloading. Close the game and retry.'
         }
 

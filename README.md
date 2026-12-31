@@ -33,7 +33,7 @@ Remove `Mods/ImNotHumanKit.dll` with the game closed to uninstall.
 ### Troubleshooting F5
 
 - If F5 does nothing, try **F8**, or **Fn+F5** on a keyboard with media keys.
-- Check `MelonLoader/Latest.log` next to `NoImNotAHuman.exe` for `[ImNotHumanKit] v0.1.0 loaded`. If that line is missing, the DLL is not in `Mods` or MelonLoader is not installed — close the game and run the installer.
+- Check `MelonLoader/Latest.log` next to `NoImNotAHuman.exe` for `[ImNotHumanKit] v0.1.1 loaded`. If that line is missing, the DLL is not in `Mods` or MelonLoader is not installed — close the game and run the installer.
 - If the menu opens but says Steam is unavailable, launch the game from Steam (not directly from the exe) and press **Refresh** after the main menu has loaded.
 
 ## Build
@@ -85,5 +85,5 @@ The DLL is written to `src/ImNotHumanKit/bin/Release/net6.0`. Pushing a `v*` tag
 ### اگر F5 کار نکرد
 
 - **F8** را امتحان کن، یا روی کیبوردهای چندرسانه‌ای **Fn+F5**.
-- در `MelonLoader/Latest.log` کنار فایل بازی دنبال خط `[ImNotHumanKit] v0.1.0 loaded` بگرد. اگر نبود یعنی DLL در پوشه‌ی `Mods` نیست یا MelonLoader نصب نیست؛ بازی را ببند و نصب‌کننده را اجرا کن.
+- در `MelonLoader/Latest.log` کنار فایل بازی دنبال خط `[ImNotHumanKit] v0.1.1 loaded` بگرد. اگر نبود یعنی DLL در پوشه‌ی `Mods` نیست یا MelonLoader نصب نیست؛ بازی را ببند و نصب‌کننده را اجرا کن.
 - اگر منو باز شد ولی استیم را پیدا نکرد، بازی را از استیم اجرا کن (نه مستقیم با exe) و بعد از منوی اصلی دکمه‌ی **Refresh** را بزن.
